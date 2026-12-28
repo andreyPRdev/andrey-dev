@@ -16,6 +16,21 @@ const projects = [
   { name: 'APIDEX', description: 'Projeto desenvolvido com React, JavaScript, HTML e CSS, utilizando a Pok\u00e9API para consumir dados dos Pok\u00e9mon e criar um card personalizado com meus favoritos. Foco em integra\u00e7\u00e3o de APIs e desenvolvimento front-end.', tags: 'React, Banco de dados', url: 'https://github.com/Andrey-p-rodrigues/pokemon' },
 ];
 
+// Projetos que já fazem parte do histórico de desenvolvimento do portfólio.
+const businessProjects = [
+  { name: 'JR ESTÉTICA', description: 'Landing page de apresentação para serviços de estética.', tags: 'Site institucional · Demonstração', url: 'https://landing-jr-tau.vercel.app/' },
+  { name: 'BAZAR SABRINA', description: 'Site de apresentação para um bazar.', tags: 'Presença digital · Demonstração', url: 'https://bazar-sabrina.vercel.app/' },
+  { name: 'VÉRT LOJA', description: 'Projeto de loja virtual com catálogo e carrinho de compras.', tags: 'E-commerce · Demonstração', url: 'https://vert-loja.vercel.app/' },
+  { name: 'RECRIO', description: 'Site educativo sobre meio ambiente, desenvolvido como projeto escolar.', tags: 'Aplicação web · Projeto acadêmico', url: 'https://recrio-tau.vercel.app/' },
+];
+
+const services = [
+  { title: 'Sites profissionais', description: 'Sites institucionais, landing pages e portfólios para apresentar serviços e facilitar o contato.' },
+  { title: 'Cardápios digitais', description: 'Catálogo de alimentos, carrinho de pedidos e envio dos itens selecionados pelo WhatsApp.' },
+  { title: 'Catálogos online', description: 'Organização e apresentação de produtos, com navegação simples e responsiva.' },
+  { title: 'Soluções personalizadas', description: 'Sistemas web e automações simples, conforme a necessidade e o escopo de cada projeto.' },
+];
+
 function TechIcon({ name }) {
   const common = { viewBox: '0 0 48 48', role: 'img', 'aria-hidden': true };
   if (name === 'javascript') return <svg {...common}><rect x="3" y="3" width="42" height="42" rx="5" fill="#F7DF1E" /><path fill="#252525" d="M25 35.5c.9 1.5 2 2.3 3.9 2.3 1.6 0 2.6-.8 2.6-1.9 0-1.3-1-1.8-2.8-2.6l-1-.4c-2.9-1.2-4.8-2.8-4.8-6.1 0-3 2.3-5.3 5.9-5.3 2.6 0 4.5.9 5.9 3.3l-3.2 2.1c-.7-1.2-1.4-1.7-2.6-1.7-1.1 0-1.8.7-1.8 1.6 0 1.1.7 1.6 2.4 2.3l1 .4c3.4 1.5 5.3 3 5.3 6.4 0 3.7-2.9 5.7-6.8 5.7-3.8 0-6.2-1.8-7.4-4.2zm-14.2.4c.6 1.1 1.2 2 2.6 2 1.3 0 2.1-.5 2.1-2.4V21.8h4.2v13.8c0 4.5-2.6 6.5-6.2 6.5-3.3 0-5.2-1.7-6.2-3.8z" /></svg>;
@@ -27,28 +42,44 @@ function TechIcon({ name }) {
 }
 
 function Section({ id, className, children, clone = false, ...props }) {
-  return <section className={`s ${className}`} id={clone ? undefined : id} aria-hidden={clone || undefined} {...props}>{children}</section>;
+  return <section className={`s ${className}`} id={clone ? undefined : id} aria-hidden={clone || undefined} inert={clone || undefined} {...props}>{children}</section>;
 }
 
-export function HeroSection(props) {
+export function HeroSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
   return <Section {...props} id="inicio" className="hero">
     <h1>Port<br />f&oacute;lio</h1>
     <p className="nome">Andrey Pereira Rodrigues</p>
-    <p className="cargo">Desenvolvedor Full Stack em forma&ccedil;&atilde;o</p>
+    <p className="cargo">{business ? 'Desenvolvimento de sites e soluções digitais' : 'Desenvolvedor Full Stack em formação'}</p>
+    {business && <div className="hero-actions">
+      <a href="#projetos" onClick={(event) => { event.preventDefault(); onNavigate?.(3); }}>Ver projetos</a>
+      <a href="#contato" onClick={(event) => { event.preventDefault(); onNavigate?.(4); }}>Vamos conversar</a>
+    </div>}
   </Section>;
 }
-export function AboutSection(props) {
+
+export function AboutSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
   return <Section {...props} id="sobre" className="sobre">
     <h2>Quem<br />sou eu</h2>
     <div className="linha">
       <div className="caixa">
-        <span className="sobre-label">PERFIL PROFISSIONAL</span>
-        <p className="sobre-destaque">Desenvolvedor Full Stack em forma&ccedil;&atilde;o, interessado em criar solu&ccedil;&otilde;es web funcionais e acess&iacute;veis.</p>
-        <p>Atualmente curso Desenvolvimento de Sistemas no SENAI Palho&ccedil;a. Desenvolvo projetos do front-end ao back-end, utilizando tecnologias como HTML, CSS, JavaScript, React e Node.js.</p>
-        <p>Tenho interesse em construir interfaces intuitivas, integrar APIs e transformar requisitos em aplica&ccedil;&otilde;es pr&aacute;ticas. Busco evoluir continuamente por meio de projetos e novos desafios em tecnologia.</p>
-        <div className="sobre-tags" aria-label="Principais tecnologias">
-          <span>HTML &amp; CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span>
-        </div>
+        <span className="sobre-label">{business ? 'DESENVOLVIMENTO WEB' : 'PERFIL PROFISSIONAL'}</span>
+        {business ? <>
+          <p className="sobre-destaque">Transformo ideias em sites e soluções digitais para pequenos negócios.</p>
+          <p>Sou Andrey, desenvolvedor web em formação no SENAI. Crio interfaces funcionais, responsivas e pensadas para as necessidades de cada projeto.</p>
+          <p>Trabalho com comunicação clara e projetos de escopo definido, desde a apresentação de serviços até catálogos e ferramentas simples de organização.</p>
+          <div className="sobre-tags" aria-label="Áreas de atuação">
+            <span>Sites</span><span>Cardápios</span><span>Catálogos</span><span>Sistemas web</span>
+          </div>
+        </> : <>
+          <p className="sobre-destaque">Desenvolvedor Full Stack em forma&ccedil;&atilde;o, interessado em criar solu&ccedil;&otilde;es web funcionais e acess&iacute;veis.</p>
+          <p>Atualmente curso Desenvolvimento de Sistemas no SENAI Palho&ccedil;a. Desenvolvo projetos do front-end ao back-end, utilizando tecnologias como HTML, CSS, JavaScript, React e Node.js.</p>
+          <p>Tenho interesse em construir interfaces intuitivas, integrar APIs e transformar requisitos em aplica&ccedil;&otilde;es pr&aacute;ticas. Busco evoluir continuamente por meio de projetos e novos desafios em tecnologia.</p>
+          <div className="sobre-tags" aria-label="Principais tecnologias">
+            <span>HTML &amp; CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span>
+          </div>
+        </>}
       </div>
       <div className="about-photo">
         <img className="foto" src="/andrey.jpg" alt="Foto de Andrey Pereira Rodrigues" />
@@ -58,16 +89,43 @@ export function AboutSection(props) {
   </Section>;
 }
 
-export function TechnologiesSection(props) {
-  return <Section {...props} id="tecnologias" className="tec"><h2>O que eu<br />domino</h2><div className="grade">{technologies.map((technology) => <article key={technology.title}><TechIcon name={technology.icon} /><div><h3>{technology.title}</h3><p>{technology.description}</p></div></article>)}</div></Section>;
+export function TechnologiesSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  if (business) return <Section {...props} id="servicos" className="tec servicos">
+    <h2>O que eu<br />ofereço</h2>
+    <div className="grade">{services.map((service) => (
+      <article key={service.title}><div><h3>{service.title}</h3><p>{service.description}</p></div></article>
+    ))}</div>
+  </Section>;
+  return <Section {...props} id="tecnologias" className="tec">
+    <h2>O que eu<br />utilizo</h2>
+    <div className="grade">{technologies.map((technology) => (
+      <article key={technology.title}><TechIcon name={technology.icon} /><div><h3>{technology.title}</h3><p>{technology.description}</p></div></article>
+    ))}</div>
+  </Section>;
 }
 
-function ProjectCard({ project }) {
-  return <a className="card" href={project.url} target="_blank" rel="noreferrer"><span className="thumb" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M5 11a4 4 0 0 1 4-4h10l5 5h15a4 4 0 0 1 4 4v2H12a5 5 0 0 0-4.8 3.6L5 30V11Z" /><path d="M8 22a4 4 0 0 1 4-3h29l-5 18a4 4 0 0 1-3.9 3H8a4 4 0 0 1-3.9-5L8 22Z" /></svg></span><div><h3>{project.name}</h3><p>{project.description}</p><p className="tags">{project.tags}</p></div></a>;
+function ProjectCard({ project, business }) {
+  return <a className="card" href={project.url} target="_blank" rel="noreferrer">
+    <span className="thumb" aria-hidden="true">
+      <svg viewBox="0 0 48 48" focusable="false">
+        <path d="M5 11a4 4 0 0 1 4-4h10l5 5h15a4 4 0 0 1 4 4v2H12a5 5 0 0 0-4.8 3.6L5 30V11Z" />
+        <path d="M8 22a4 4 0 0 1 4-3h29l-5 18a4 4 0 0 1-3.9 3H8a4 4 0 0 1-3.9-5L8 22Z" />
+      </svg>
+    </span>
+    <div>
+      <h3>{project.name}</h3><p>{project.description}</p><p className="tags">{project.tags}</p>
+      {business && <span className="project-link">Ver projeto <span aria-hidden="true">↗</span></span>}
+    </div>
+  </a>;
 }
 
-export function ProjectsSection(props) {
-  return <Section {...props} id="projetos" className="proj"><h2>Projetos</h2><div className="grade">{projects.map((project) => <ProjectCard key={project.name} project={project} />)}</div></Section>;
+export function ProjectsSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id="projetos" className="proj">
+    <h2>Projetos</h2>
+    <div className="grade">{(business ? businessProjects : projects).map((project) => <ProjectCard key={project.name} project={project} business={business} />)}</div>
+  </Section>;
 }
 
 function ContactIcon({ type }) {
@@ -85,6 +143,17 @@ const contactLinks = [
   { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/andrey-pereira-rodrigues/' },
 ];
 
-export function ContactSection(props) {
-  return <Section {...props} id="contato" className="cont"><h2>Vamos<br />conversar</h2><div className="links">{contactLinks.map((link) => <a key={link.label} href={link.href} target={link.href.startsWith('mailto:') ? undefined : '_blank'} rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}><ContactIcon type={link.icon} />{link.label}</a>)}</div><small>&copy; 2026 Andrey Pereira Rodrigues</small></Section>;
+export function ContactSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  const links = business ? contactLinks.filter((link) => ['whatsapp', 'email'].includes(link.icon)) : contactLinks;
+  return <Section {...props} id="contato" className="cont">
+    <h2>Vamos<br />conversar</h2>
+    {business && <p className="contact-intro">Tem uma ideia ou quer facilitar a rotina do seu negócio? Conte um pouco sobre o seu projeto.</p>}
+    <div className="links">{links.map((link) => (
+      <a key={link.label} href={link.href} target={link.href.startsWith('mailto:') ? undefined : '_blank'} rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}>
+        <ContactIcon type={link.icon} />{business && link.icon === 'whatsapp' ? 'Conversar pelo WhatsApp' : link.label}
+      </a>
+    ))}</div>
+    <small>&copy; 2026 Andrey Pereira Rodrigues</small>
+  </Section>;
 }

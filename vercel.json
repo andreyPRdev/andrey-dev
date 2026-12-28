@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    {
+      "source": "/carreira",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/negocios",
+      "destination": "/index.html"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/portfolio-carreira-negocios": false
+    }
+  }
+}
