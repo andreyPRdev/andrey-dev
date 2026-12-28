@@ -3,6 +3,7 @@ import { Navigation, SectionDots, modeHref } from './components/Navigation.jsx';
 import {
   AboutSection,
   ContactSection,
+  CareerResume,
   HeroSection,
   ProjectsSection,
   TechnologiesSection,
@@ -29,8 +30,10 @@ export default function App() {
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState(readMode);
   const pendingSection = useRef(null);
+  const requestedSection = useRef(0);
 
   const navigate = useCallback((index, instant = false) => {
+    requestedSection.current = index;
     const main = mainRef.current;
     if (!main) return;
 
@@ -87,10 +90,22 @@ export default function App() {
     const lastClone = main.querySelector('[data-clone="last"]');
     if (!firstClone || !lastClone || sections.length === 0) return undefined;
 
+    // Taller sections must scroll normally so their last rows remain reachable.
+    const fitSections = () => {
+      for (const section of main.querySelectorAll('.s')) {
+        section.classList.toggle('section-tall', section.offsetHeight > window.innerHeight + 1);
+      }
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitSections);
+    for (const section of main.querySelectorAll('.s')) observer?.observe(section);
+    fitSections();
+
     const totalSectionsHeight = () =>
       sections.reduce((sum, section) => sum + section.offsetHeight, 0);
 
     let frame = null;
+    let initialized = false;
+    let disposed = false;
     const updateScrollState = () => {
       frame = null;
       const start = lastClone.offsetHeight;
@@ -116,24 +131,35 @@ export default function App() {
     };
 
     const handleScroll = () => {
-      if (frame !== null) return;
+      if (!initialized || frame !== null) return;
       frame = window.requestAnimationFrame(updateScrollState);
     };
 
     window.history.scrollRestoration = 'manual';
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', fitSections);
     window.addEventListener('resize', handleScroll);
     window.addEventListener('load', handleScroll);
+    // Font swaps can change the height of the cloned contact section. Anchor
+    // the initial position again once typography has finished loading.
     window.scrollTo(0, lastClone.offsetHeight);
-    handleScroll();
+    Promise.resolve(document.fonts?.ready).then(() => {
+      if (disposed) return;
+      initialized = true;
+      navigate(requestedSection.current, true);
+      handleScroll();
+    });
 
     return () => {
+      disposed = true;
+      observer?.disconnect();
+      window.removeEventListener('resize', fitSections);
       if (frame !== null) window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
       window.removeEventListener('load', handleScroll);
     };
-  }, []);
+  }, [navigate]);
 
   const LastSection = sectionComponents[sectionComponents.length - 1];
   const FirstSection = sectionComponents[0];
@@ -149,6 +175,7 @@ export default function App() {
         ))}
         <FirstSection clone data-clone="first" mode={mode} />
       </main>
+      {mode === 'carreira' && <CareerResume />}
     </>
   );
 }
