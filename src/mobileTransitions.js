@@ -1,54 +1,43 @@
-/*
- * Touch layouts keep native scrolling. Animate only visible content rather
- * than pinning/removing entire sections from document flow. This avoids
- * viewport resizing and keyboard/scroll interactions on mobile browsers.
- */
+/* Scroll-linked mobile reveals: no delayed animation or layout pinning. */
 export const MOBILE_LAYOUT = '(max-width: 899px), (pointer: coarse)';
 
 export function createMobileReveals(main) {
   const sections = [...main.querySelectorAll('[data-real="true"]')];
-  const directions = ['bottom', 'left', 'right', 'top', 'diagonal'];
-  const masks = {
-    bottom: 'inset(100% 0 0 0)', top: 'inset(0 0 100% 0)',
-    left: 'inset(0 100% 0 0)', right: 'inset(0 0 0 100%)',
-    diagonal: 'polygon(0 0, 0 0, 0 0, 0 0)',
-  };
-  const opposite = { bottom: 'top', top: 'bottom', left: 'right', right: 'left', diagonal: 'diagonal' };
-  const animations = new Map();
-  let previous = -1;
-  let lastY = window.scrollY;
-
+  const masks = new Map();
+  const clamp = n => Math.max(0, Math.min(1, n));
   function clear() {
-    for (const animation of animations.values()) animation.cancel();
-    animations.clear();
-    previous = -1;
+    for (const [section, original] of masks) section.style.clipPath = original;
+    masks.clear();
   }
-
-  function paint(active) {
-    const currentY = window.scrollY;
-    const reverse = currentY < lastY;
-    lastY = currentY;
-    if (active === previous) return;
-    previous = active;
-    const section = sections[active];
-    if (!section || typeof section.animate !== 'function') return;
-    const viewportHeight = document.documentElement.clientHeight;
-    const direction = reverse ? opposite[directions[active]] : directions[active];
-    const diagonal = direction === 'diagonal';
-    const start = diagonal ? (reverse ? 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)' : masks.diagonal) : masks[direction];
-    const end = diagonal ? 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' : 'inset(0 0 0 0)';
-    for (const element of section.children) {
-      const rect = element.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= viewportHeight) continue;
-      animations.get(element)?.cancel();
-      const animation = element.animate([
-        { clipPath: start, opacity: 0.65 },
-        { clipPath: end, opacity: 1 },
-      ], { duration: 480, easing: 'cubic-bezier(.22,.7,.28,1)' });
-      animations.set(element, animation);
-      animation.onfinish = () => { if (animations.get(element) === animation) animations.delete(element); };
-    }
+  function paint() {
+    const vh = document.documentElement.clientHeight;
+    if (!vh) return;
+    sections.forEach((section, index) => {
+      if (!index) return;
+      const rect = section.getBoundingClientRect();
+      // Start at the viewport edge, before any content is visible.
+      // Finish within the first quarter of the viewport.
+      const p = clamp((vh - rect.top) / (vh * 0.25));
+      if (p >= 1 || rect.bottom <= 0) {
+        if (masks.has(section)) {
+          section.style.clipPath = masks.get(section);
+          masks.delete(section);
+        }
+        return;
+      }
+      if (!masks.has(section)) masks.set(section, section.style.clipPath);
+      const q = 100 * (1 - p);
+      const edge = Math.min(100, p * 140);
+      const diagonal = Math.max(0, edge - 40 * (1 - p));
+      const clips = [
+        '',
+        `inset(0 ${q}% 0 0)`,
+        `inset(0 0 0 ${q}%)`,
+        `inset(0 0 ${q}% 0)`,
+        `polygon(0 0, ${edge}% 0, ${diagonal}% 100%, 0 100%)`
+      ];
+      section.style.clipPath = clips[index];
+    });
   }
-
   return { paint, clear, dispose: clear };
 }
