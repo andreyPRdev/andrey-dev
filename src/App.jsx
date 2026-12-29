@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortfolioReveals } from './scrollTransitions.js';
 import { Navigation, SectionDots, modeHref } from './components/Navigation.jsx';
 import {
   AboutSection,
@@ -27,6 +28,7 @@ function readMode() {
 
 export default function App() {
   const mainRef = useRef(null);
+  const motionRef = useRef(null);
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState(readMode);
   const pendingSection = useRef(null);
@@ -48,7 +50,7 @@ export default function App() {
 
     window.scrollTo({
       top: cloneHeight + previousSectionsHeight,
-      behavior: instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      behavior: instant || (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('.motion-opt-in[aria-pressed=true]'))
         ? 'auto'
         : 'smooth',
     });
@@ -56,6 +58,7 @@ export default function App() {
 
   const changeMode = useCallback((nextMode) => {
     if (nextMode === mode) return;
+    motionRef.current?.clear();
     pendingSection.current = active;
     window.history.pushState({}, '', modeHref(nextMode));
     setMode(nextMode);
@@ -63,7 +66,8 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      pendingSection.current = active;
+      motionRef.current?.clear();
+    pendingSection.current = active;
       setMode(readMode());
     };
     window.addEventListener('popstate', handlePopState);
@@ -100,6 +104,9 @@ export default function App() {
     for (const section of main.querySelectorAll('.s')) observer?.observe(section);
     fitSections();
 
+    const reveal = createPortfolioReveals(main);
+    motionRef.current = reveal;
+
     const totalSectionsHeight = () =>
       sections.reduce((sum, section) => sum + section.offsetHeight, 0);
 
@@ -113,13 +120,16 @@ export default function App() {
 
       if (window.scrollY >= start + length) {
         window.scrollTo(0, window.scrollY - length);
+        reveal.paint();
         return;
       }
       if (window.scrollY < start - 1) {
         window.scrollTo(0, window.scrollY + length);
+        reveal.paint();
         return;
       }
 
+      reveal.paint();
       const viewportMiddle = window.scrollY - start + window.innerHeight / 2;
       let sectionOffset = 0;
       let current = 0;
@@ -152,6 +162,8 @@ export default function App() {
 
     return () => {
       disposed = true;
+      reveal.dispose();
+      motionRef.current = null;
       observer?.disconnect();
       window.removeEventListener('resize', fitSections);
       if (frame !== null) window.cancelAnimationFrame(frame);
@@ -169,11 +181,11 @@ export default function App() {
       <Navigation active={active} onNavigate={navigate} mode={mode} onModeChange={changeMode} />
       <SectionDots active={active} onNavigate={navigate} mode={mode} />
       <main ref={mainRef}>
-        <LastSection clone data-clone="last" mode={mode} />
+        <div className="section-slot"><LastSection clone data-clone="last" mode={mode} /></div>
         {sectionComponents.map((SectionComponent, index) => (
-          <SectionComponent key={index} data-real="true" mode={mode} onNavigate={navigate} />
+          <div className="section-slot" key={index}><SectionComponent data-real="true" mode={mode} onNavigate={navigate} /></div>
         ))}
-        <FirstSection clone data-clone="first" mode={mode} />
+        <div className="section-slot"><FirstSection clone data-clone="first" mode={mode} /></div>
       </main>
       {mode === 'carreira' && <CareerResume />}
     </>
