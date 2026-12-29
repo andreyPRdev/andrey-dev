@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortfolioReveals } from './scrollTransitions.js';
+import { createMobileReveals, MOBILE_LAYOUT } from './mobileTransitions.js';
 import { Navigation, SectionDots, modeHref } from './components/Navigation.jsx';
 import {
   AboutSection,
@@ -31,6 +32,8 @@ export default function App() {
   const motionRef = useRef(null);
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState(readMode);
+  const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_LAYOUT).matches);
+  const activeRef = useRef(0);
   const pendingSection = useRef(null);
   const requestedSection = useRef(0);
 
@@ -43,6 +46,12 @@ export default function App() {
     const lastClone = main.querySelector('[data-clone="last"]');
     if (!realSections[index] || !lastClone) return;
 
+    if (mobile) {
+      const target = realSections[index].parentElement;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: instant ? 'auto' : 'smooth' });
+      return;
+    }
+
     const cloneHeight = lastClone.offsetHeight;
     const previousSectionsHeight = Array.from(realSections)
       .slice(0, index)
@@ -52,6 +61,18 @@ export default function App() {
       top: cloneHeight + previousSectionsHeight,
       behavior: instant ? 'auto' : 'smooth',
     });
+  }, [mobile]);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_LAYOUT);
+    const handleChange = () => {
+      motionRef.current?.clear();
+      pendingSection.current = activeRef.current;
+      requestedSection.current = activeRef.current;
+      setMobile(media.matches);
+    };
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
   }, []);
 
   const changeMode = useCallback((nextMode) => {
@@ -65,7 +86,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       motionRef.current?.clear();
-    pendingSection.current = active;
+      pendingSection.current = active;
       setMode(readMode());
     };
     window.addEventListener('popstate', handlePopState);
@@ -91,6 +112,44 @@ export default function App() {
     const firstClone = main.querySelector('[data-clone="first"]');
     const lastClone = main.querySelector('[data-clone="last"]');
     if (!firstClone || !lastClone || sections.length === 0) return undefined;
+
+    // Mobile uses a native, uninterrupted document flow, including when the
+    // address bar collapses or the on-screen keyboard opens.
+    if (mobile) {
+      const reveal = createMobileReveals(main);
+      motionRef.current = reveal;
+      let frame = null;
+      let disposed = false;
+      const update = () => {
+        frame = null;
+        const viewport = document.documentElement.clientHeight;
+        const marker = Math.min(viewport * 0.38, 240);
+        let current = 0;
+        sections.forEach((section, index) => {
+          if (section.getBoundingClientRect().top <= marker) current = index;
+        });
+        if (window.scrollY + viewport >= document.documentElement.scrollHeight - 3) current = sections.length - 1;
+        activeRef.current = current;
+        setActive(current);
+        reveal.paint(current);
+      };
+      const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
+      window.history.scrollRestoration = 'manual';
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      Promise.resolve(document.fonts?.ready).then(() => {
+        if (!disposed) { navigate(requestedSection.current, true); schedule(); }
+      });
+      schedule();
+      return () => {
+        disposed = true;
+        if (frame !== null) cancelAnimationFrame(frame);
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        reveal.dispose();
+        motionRef.current = null;
+      };
+    }
 
     // Taller sections must scroll normally so their last rows remain reachable.
     const fitSections = () => {
@@ -135,6 +194,7 @@ export default function App() {
         if (viewportMiddle >= sectionOffset) current = index;
         sectionOffset += section.offsetHeight;
       });
+      activeRef.current = current;
       setActive(current);
     };
 
@@ -169,7 +229,7 @@ export default function App() {
       window.removeEventListener('resize', handleScroll);
       window.removeEventListener('load', handleScroll);
     };
-  }, [navigate]);
+  }, [navigate, mobile]);
 
   const LastSection = sectionComponents[sectionComponents.length - 1];
   const FirstSection = sectionComponents[0];
@@ -178,12 +238,12 @@ export default function App() {
     <>
       <Navigation active={active} onNavigate={navigate} mode={mode} onModeChange={changeMode} />
       <SectionDots active={active} onNavigate={navigate} mode={mode} />
-      <main ref={mainRef}>
-        <div className="section-slot"><LastSection clone data-clone="last" mode={mode} /></div>
+      <main ref={mainRef} className={mobile ? 'mobile-flow' : undefined}>
+        <div className="section-slot loop-clone"><LastSection clone data-clone="last" mode={mode} /></div>
         {sectionComponents.map((SectionComponent, index) => (
           <div className="section-slot" key={index}><SectionComponent data-real="true" mode={mode} onNavigate={navigate} /></div>
         ))}
-        <div className="section-slot"><FirstSection clone data-clone="first" mode={mode} /></div>
+        <div className="section-slot loop-clone"><FirstSection clone data-clone="first" mode={mode} /></div>
       </main>
       {mode === 'carreira' && <CareerResume />}
     </>

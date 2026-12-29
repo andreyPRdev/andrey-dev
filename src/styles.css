@@ -3073,3 +3073,100 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+/* Native touch layout: no pinned sections, no scroll jumps, no duplicated
+   contact form. Maintain a stable viewport even as mobile browser chrome moves. */
+@media screen and (max-width: 899px), screen and (pointer: coarse) {
+  html {
+    overflow-x: clip;
+  }
+  main.mobile-flow {
+    overflow-x: clip;
+  }
+  main.mobile-flow .loop-clone {
+    display: none;
+  }
+  main.mobile-flow .section-slot > .s {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 100svh;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .site-header {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .site-header nav.site-nav {
+    width: min(100%, 560px);
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);
+    gap: 2px;
+    padding: 4px;
+  }
+  .site-header nav.site-nav a {
+    min-height: 35px;
+    padding: 4px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(10px, 2.8vw, 13px);
+    white-space: nowrap;
+  }
+  .site-header .mode-switch {
+    padding: 3px;
+    gap: 3px;
+  }
+  .site-header .mode-switch a {
+    min-height: 34px;
+    padding: 5px 15px;
+  }
+  main.mobile-flow .section-slot > .s:not(.hero) {
+    padding-top: calc(112px + env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+  }
+  main.mobile-flow .hero.hero-centered {
+    padding-top: calc(112px + env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    gap: 22px;
+  }
+  main.mobile-flow .hero-centered .hero-title {
+    padding: 0;
+  }
+  main.mobile-flow .brief-message-field textarea {
+    font-size: 16px; /* Avoid automatic iOS zoom while editing. */
+  }
+  .dots {
+    display: none;
+  }
+}
+
+@media screen and (pointer: coarse) and (min-width:900px) {
+  main.mobile-flow .section-slot > .s {
+    min-height: 100svh;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  main.mobile-flow .work-open .tech-index .tech-category:first-child ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 10px;
+  }
+  main.mobile-flow .work-open .tech-index .tech-name strong {
+    font-size: 12px;
+    overflow-wrap: normal;
+  }
+}
+@media screen and (pointer: coarse) {
+  body:has(main.mobile-flow textarea:focus) .site-header {
+    visibility: hidden;
+  }
+}
