@@ -1,90 +1,204 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
+import { TechnologyIcon, ContactIcon } from './Icons.jsx';
 
-const technologies = [
-  { icon: 'javascript', title: 'JavaScript', description: 'L\u00f3gica, DOM e consumo de APIs.' },
-  { icon: 'html', title: 'HTML', description: 'P\u00e1ginas sem\u00e2nticas e acess\u00edveis.' },
-  { icon: 'css', title: 'CSS', description: 'Layouts responsivos, mobile-first.' },
-  { icon: 'react', title: 'React', description: 'Componentes, rotas e estado.' },
-  { icon: 'python', title: 'Python', description: 'Automa\u00e7\u00e3o e interfaces com CustomTkinter.' },
-  { icon: 'database', title: 'Banco de dados', description: 'Modelagem e consultas.' },
+export const skillGroups = [
+  { title: 'Front-end', items: [['HTML', 'html'], ['CSS', 'css'], ['JavaScript', 'javascript'], ['React', 'react']] },
+  { title: 'Back-end e automação', items: [['Node.js', 'node'], ['Python', 'python']] },
+  { title: 'Dados e ferramentas', items: [['SQL', 'database'], ['Git', 'git'], ['GitHub', 'github']] },
 ];
 
-const projects = [
-  { name: 'CEPSEARCH', description: 'Projeto desenvolvido para buscar informa\u00e7\u00f5es de um CEP utilizando a API ViaCEP.', tags: 'JavaScript, React', url: 'https://github.com/andreyPRdev/cepsearch' },
-  { name: 'MECRO', description: 'Esse projeto foi feito como forma de praticar l\u00f3gica de programa\u00e7\u00e3o e manipula\u00e7\u00e3o do DOM com JavaScript, al\u00e9m de aplicar conhecimentos b\u00e1sicos de desenvolvimento web.', tags: 'HTML, CSS, JavaScript', url: 'https://github.com/andreyPRdev/ProjetoSA' },
-  { name: 'ANDREYPERT\u00d3RIOS', description: 'Plataforma web que utiliza intelig\u00eancia artificial para auxiliar na pesquisa de repert\u00f3rios, facilitando a busca por refer\u00eancias e ideias para diferentes temas.', tags: 'JavaScript, React', url: 'https://github.com/andreyPRdev/Andreypertorios' },
-  { name: 'APIDEX', description: 'Projeto desenvolvido com React, JavaScript, HTML e CSS, utilizando a Pok\u00e9API para consumir dados dos Pok\u00e9mon e criar um card personalizado com meus favoritos. Foco em integra\u00e7\u00e3o de APIs e desenvolvimento front-end.', tags: 'React, Banco de dados', url: 'https://github.com/Andrey-p-rodrigues/pokemon' },
+const interests = ['Desenvolvimento de Software', 'Qualidade de Software (QA)', 'Análise de Sistemas', 'Banco de Dados'];
+
+export const careerProjects = [
+  { name: 'RECRIO', type: 'Projeto acadêmico em equipe', description: 'Educação ambiental com site educativo, maquete monitorada por Arduino e painel em Python.', tags: ['Arduino', 'Python', 'Web'], url: 'https://recrio-tau.vercel.app/', kind: 'site' },
+  { name: 'ANDREYPERTÓRIOS', type: 'Aplicação web', description: 'Plataforma de pesquisa de referências para redações com apoio de inteligência artificial.', tags: ['JavaScript', 'React'], url: 'https://github.com/andreyPRdev/Andreypertorios' },
+  { name: 'CEPSEARCH', type: 'Integração de API', description: 'Consulta de endereços por CEP com integração da API ViaCEP em React.', tags: ['JavaScript', 'React', 'ViaCEP'], url: 'https://github.com/andreyPRdev/cepsearch' },
+  { name: 'APIDEX', type: 'Consumo de API', description: 'Interface React que consulta a PokéAPI e apresenta informações em cards personalizados.', tags: ['React', 'JavaScript', 'PokéAPI'], url: 'https://github.com/Andrey-p-rodrigues/pokemon' },
+  { name: 'MECRO', type: 'Fundamentos web', description: 'Exercício de lógica, manipulação do DOM e desenvolvimento de interfaces em JavaScript.', tags: ['HTML', 'CSS', 'JavaScript'], url: 'https://github.com/andreyPRdev/ProjetoSA' },
 ];
 
-function TechIcon({ name }) {
-  const common = { viewBox: '0 0 48 48', role: 'img', 'aria-hidden': true };
-  if (name === 'javascript') return <svg {...common}><rect x="3" y="3" width="42" height="42" rx="5" fill="#F7DF1E" /><path fill="#252525" d="M25 35.5c.9 1.5 2 2.3 3.9 2.3 1.6 0 2.6-.8 2.6-1.9 0-1.3-1-1.8-2.8-2.6l-1-.4c-2.9-1.2-4.8-2.8-4.8-6.1 0-3 2.3-5.3 5.9-5.3 2.6 0 4.5.9 5.9 3.3l-3.2 2.1c-.7-1.2-1.4-1.7-2.6-1.7-1.1 0-1.8.7-1.8 1.6 0 1.1.7 1.6 2.4 2.3l1 .4c3.4 1.5 5.3 3 5.3 6.4 0 3.7-2.9 5.7-6.8 5.7-3.8 0-6.2-1.8-7.4-4.2zm-14.2.4c.6 1.1 1.2 2 2.6 2 1.3 0 2.1-.5 2.1-2.4V21.8h4.2v13.8c0 4.5-2.6 6.5-6.2 6.5-3.3 0-5.2-1.7-6.2-3.8z" /></svg>;
-  if (name === 'html') return <svg {...common}><path fill="#E44D26" d="M7 3h34l-3.1 35.3L24 43 10.1 38.3z" /><path fill="#F16529" d="M24 6H11l2.5 29.5L24 39z" /><path fill="#EBEBEB" d="M34.5 13H16l.5 4.5h17.5l-1.3 14.1L24 34.3l-8.3-2.7-.5-5.2h4.6l.3 2.4 3.9 1.2 5.2-1.7.5-5.9H14.9l-1.2-13h21.2z" /><path fill="#fff" d="M24 13h10.5l-.5 4.5H24v-4.5zm0 9.4h8.1l-.8 9.2-7.3 2.7v-4.8l3.5-1.2.3-2.4H24z" /></svg>;
-  if (name === 'css') return <svg {...common}><path fill="#1572B6" d="M7 3h34l-3.1 35.3L24 43 10.1 38.3z" /><path fill="#33A9DC" d="M24 6H11l2.5 29.5L24 39z" /><path fill="#EBEBEB" d="M34.5 13H16l.5 4.5h17.5l-.5 4.5H17l.4 4.5h11.6l-.4 4.1-4.6 1.5-4.5-1.5-.3-2.7h-4.5l.6 6.1 8.7 2.8 8.6-2.8z" /><path fill="#fff" d="M24 13h10.5l-.5 4.5H24v-4.5zm0 9h8.1l-.5 4.5H24V22z" /></svg>;
-  if (name === 'react') return <svg {...common} fill="none" stroke="#61DAFB" strokeWidth="2"><circle cx="24" cy="24" r="3.5" fill="#61DAFB" stroke="none" /><ellipse cx="24" cy="24" rx="21" ry="8.5" /><ellipse cx="24" cy="24" rx="21" ry="8.5" transform="rotate(60 24 24)" /><ellipse cx="24" cy="24" rx="21" ry="8.5" transform="rotate(120 24 24)" /></svg>;
-  if (name === 'python') return <svg {...common}><path fill="#3776AB" d="M23.7 4c-10 0-9.4 4.3-9.4 4.3v4.5h9.6v1.4H10.5S4 13.5 4 23.7s5.7 9.8 5.7 9.8h3.4v-4.8s-.2-5.7 5.6-5.7h9.6s5.4.1 5.4-5.2V9.2S34.5 4 23.7 4zm-5.3 3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z" /><path fill="#FFD43B" d="M24.3 44c10 0 9.4-4.3 9.4-4.3v-4.5h-9.6v-1.4h13.4s6.5.7 6.5-9.5-5.7-9.8-5.7-9.8h-3.4v4.8s.2 5.7-5.6 5.7h-9.6s-5.4-.1-5.4 5.2v8.6S13.5 44 24.3 44zm5.3-3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" /></svg>;
-  return <svg {...common} fill="none" stroke="#FFF9DE" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="24" cy="10" rx="17" ry="6" /><path d="M7 10v14c0 3.3 7.6 6 17 6s17-2.7 17-6V10M7 17c0 3.3 7.6 6 17 6s17-2.7 17-6M7 24v14c0 3.3 7.6 6 17 6s17-2.7 17-6V24" /></svg>;
-}
+// Seleção provisória. Confirmar os cases definitivos com Andrey antes do merge/publicação.
+const businessProjects = [
+  { name: 'JR ESTÉTICA', type: 'Site institucional', description: 'Landing page para apresentar serviços de estética e organizar as informações em um único site.', status: 'Demonstração', details: ['Apresentação de serviços', 'Landing page', 'Presença digital'], url: 'https://landing-jr-tau.vercel.app/' },
+  { name: 'BAZAR SABRINA', type: 'Presença digital', description: 'Site de apresentação para um bazar, com uma experiência de navegação simples.', status: 'Demonstração', details: ['Apresentação do bazar', 'Vitrine de informações', 'Navegação simples'], url: 'https://bazar-sabrina.vercel.app/' },
+  { name: 'VÉRT LOJA', type: 'Loja virtual', description: 'Projeto de e-commerce com catálogo de produtos e carrinho de compras.', status: 'Demonstração', details: ['Catálogo de produtos', 'Carrinho de compras', 'Integração de checkout'], url: 'https://vert-loja.vercel.app/' },
+  { name: 'RECRIO', type: 'Aplicação educativa', description: 'Site educativo sobre meio ambiente desenvolvido como parte de um projeto escolar.', status: 'Projeto acadêmico', details: ['Educação ambiental', 'Conteúdo interativo', 'Quiz educativo'], url: 'https://recrio-tau.vercel.app/' },
+];
+
+const services = [
+  { title: 'Sites e landing pages', description: 'Sites institucionais, campanhas e captação de contatos.', inquiry: 'Site ou landing page' },
+  { title: 'Portfólios profissionais', description: 'Portfólios, currículos online e apresentação de trabalhos.', inquiry: 'Portfólio profissional' },
+  { title: 'Cardápios digitais', description: 'Produtos, adicionais, carrinho e pedidos pelo WhatsApp.', inquiry: 'Cardápio digital' },
+  { title: 'Catálogos e lojas virtuais', description: 'Vitrines de produtos, carrinhos e checkout integrado.', inquiry: 'Catálogo ou loja virtual' },
+  { title: 'Sistemas e painéis', description: 'Cadastros, controles internos e visualização de dados.', inquiry: 'Sistema ou painel' },
+  { title: 'Automações e integrações', description: 'Integrações com APIs e automação de tarefas repetitivas.', inquiry: 'Automação ou integração' },
+];
+
+const contact = {
+  whatsapp: 'https://wa.me/5548984430593',
+  email: 'mailto:andreypereira3462@gmail.com',
+  github: 'https://github.com/andreyPRdev',
+  linkedin: 'https://www.linkedin.com/in/andrey-pereira-rodrigues/',
+};
 
 function Section({ id, className, children, clone = false, ...props }) {
-  return <section className={`s ${className}`} id={clone ? undefined : id} aria-hidden={clone || undefined} {...props}>{children}</section>;
+  return <section className={`s ${className}`} id={clone ? undefined : id} aria-hidden={clone || undefined} inert={clone || undefined} {...props}>{children}</section>;
 }
 
-export function HeroSection(props) {
-  return <Section {...props} id="inicio" className="hero">
-    <h1>Port<br />f&oacute;lio</h1>
-    <p className="nome">Andrey Pereira Rodrigues</p>
-    <p className="cargo">Desenvolvedor Full Stack em forma&ccedil;&atilde;o</p>
+function SectionLink({ index, id, onNavigate, children, className }) {
+  return <a className={className} href={`#${id}`} onClick={(event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onNavigate?.(index);
+  }}>{children}</a>;
+}
+
+export function HeroSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id="inicio" className={`hero hero-centered ${business ? 'hero-business' : 'hero-career'}`}>
+    <div key={mode} className="hero-title">
+      <p className="hero-kicker">{business ? 'Andrey Pereira Rodrigues' : 'Portfólio digital'}</p>
+      <h1 className="hero-display">{business ? 'Portfólio' : <><span>Andrey</span><span>Pereira.</span></>}</h1>
+      <p className="cargo">{business ? 'Desenvolvimento de sites e soluções digitais' : 'Desenvolvedor Full Stack em formação'}</p>
+      <div className="hero-actions cover-actions">
+        <SectionLink className="cover-primary" index={business ? 2 : 3} id={business ? 'servicos' : 'projetos'} onNavigate={onNavigate}>{business ? 'Conhecer serviços' : 'Ver projetos'}</SectionLink>
+        {business ? <><SectionLink className="cover-secondary" index={3} id="projetos" onNavigate={onNavigate}>Ver projetos</SectionLink><SectionLink className="cover-secondary" index={4} id="contato" onNavigate={onNavigate}>Contato</SectionLink></>
+          : <button className="cover-secondary" type="button" onClick={() => window.print()}>Salvar currículo</button>}
+      </div>
+    </div>
+    <div className="hero-footer"><p className="hero-place">Palhoça, SC — Brasil</p></div>
   </Section>;
 }
-export function AboutSection(props) {
-  return <Section {...props} id="sobre" className="sobre">
-    <h2>Quem<br />sou eu</h2>
-    <div className="linha">
-      <div className="caixa">
-        <span className="sobre-label">PERFIL PROFISSIONAL</span>
-        <p className="sobre-destaque">Desenvolvedor Full Stack em forma&ccedil;&atilde;o, interessado em criar solu&ccedil;&otilde;es web funcionais e acess&iacute;veis.</p>
-        <p>Atualmente curso Desenvolvimento de Sistemas no SENAI Palho&ccedil;a. Desenvolvo projetos do front-end ao back-end, utilizando tecnologias como HTML, CSS, JavaScript, React e Node.js.</p>
-        <p>Tenho interesse em construir interfaces intuitivas, integrar APIs e transformar requisitos em aplica&ccedil;&otilde;es pr&aacute;ticas. Busco evoluir continuamente por meio de projetos e novos desafios em tecnologia.</p>
-        <div className="sobre-tags" aria-label="Principais tecnologias">
-          <span>HTML &amp; CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span>
-        </div>
-      </div>
-      <div className="about-photo">
+
+export function AboutSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id="sobre" className="sobre about-refined">
+    <div className="about-section-title"><h2>Quem sou eu</h2></div>
+    <div className="about-composition">
+      <figure className="about-portrait">
         <img className="foto" src="/andrey.jpg" alt="Foto de Andrey Pereira Rodrigues" />
-        <span>Andrey Pereira Rodrigues</span>
+        <figcaption><strong>Andrey Pereira Rodrigues</strong><span>Palhoça, SC</span></figcaption>
+      </figure>
+      <div className="about-profile" key={mode}>
+        <p className="about-intro">{business ? 'Desenvolvedor web independente' : 'Desenvolvedor de software em formação'}</p>
+        <div className="about-copy">
+          <p className="about-text">{business ? 'Minha experiência inclui sites de apresentação, portfólios e projetos de catálogo com carrinho. Também já implementei layouts a partir do Figma e entreguei um site profissional.' : 'Curso Desenvolvimento de Sistemas no SENAI. Minha experiência vem de projetos acadêmicos, aplicações próprias e da entrega de um portfólio profissional.'}</p>
+          <p className="about-text">{business ? 'Quero levar essa experiência a pequenos negócios, tornando seus produtos, serviços e canais de atendimento mais acessíveis.' : 'Já trabalhei com construção de interfaces, lógica de programação, integração de APIs e bancos de dados. Busco minha primeira oportunidade formal em tecnologia.'}</p>
+        </div>
+        {business ? <div className="about-information">
+          <h3>Como eu trabalho</h3>
+          <ol className="about-process">
+            <li><strong>Entender</strong><span>Entendo a rotina do seu comércio e o que você precisa melhorar.</span></li>
+            <li><strong>Planejar</strong><span>Combinamos funcionalidades, conteúdo, prazo e valor.</span></li>
+            <li><strong>Criar e revisar</strong><span>Desenvolvo a solução e você revisa o resultado antes da entrega.</span></li>
+          </ol>
+        </div> : <div className="about-information">
+          <dl className="about-facts">
+            <div><dt>Formação</dt><dd>Técnico em Desenvolvimento de Sistemas</dd><dd className="about-muted">SENAI Palhoça · Cursando</dd></div>
+            <div><dt>Áreas de interesse</dt><dd><ul className="about-interest-list">{interests.map(item => <li key={item}>{item}</li>)}</ul></dd></div>
+          </dl>
+        </div>}
       </div>
     </div>
   </Section>;
 }
 
-export function TechnologiesSection(props) {
-  return <Section {...props} id="tecnologias" className="tec"><h2>O que eu<br />domino</h2><div className="grade">{technologies.map((technology) => <article key={technology.title}><TechIcon name={technology.icon} /><div><h3>{technology.title}</h3><p>{technology.description}</p></div></article>)}</div></Section>;
+export function TechnologiesSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id={business ? 'servicos' : 'tecnologias'} className={`tec work-open ${business ? 'servicos' : 'career-skills'}`}>
+    <div className="work-open-heading"><h2>{business ? 'Serviços' : 'Tecnologias'}</h2></div>
+    {business ? <>
+      <div className="service-directory">{services.map(({ title, description }) => <article className="service-entry" key={title}><h3>{title}</h3><p>{description}</p></article>)}</div>
+      <div className="service-footer"><p>Tem algo diferente em mente? Podemos avaliar a ideia e definir o escopo juntos.</p><SectionLink className="service-cta" index={4} id="contato" onNavigate={onNavigate}>Conversar sobre meu projeto</SectionLink></div>
+    </> : <div className="tech-index">{skillGroups.map(group => <article className="tech-category" key={group.title}>
+      <h3>{group.title}</h3>
+      <ul>{group.items.map(([title, icon]) => <li className="tech-name" key={title}><span className="tech-symbol"><TechnologyIcon name={icon} /></span><strong>{title}</strong></li>)}</ul>
+    </article>)}</div>}
+  </Section>;
 }
 
-function ProjectCard({ project }) {
-  return <a className="card" href={project.url} target="_blank" rel="noreferrer"><span className="thumb" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M5 11a4 4 0 0 1 4-4h10l5 5h15a4 4 0 0 1 4 4v2H12a5 5 0 0 0-4.8 3.6L5 30V11Z" /><path d="M8 22a4 4 0 0 1 4-3h29l-5 18a4 4 0 0 1-3.9 3H8a4 4 0 0 1-3.9-5L8 22Z" /></svg></span><div><h3>{project.name}</h3><p>{project.description}</p><p className="tags">{project.tags}</p></div></a>;
+function BusinessShowcase() {
+  const [selected, setSelected] = useState(0);
+  const project = businessProjects[selected];
+  return <div className="project-showcase">
+    <div className="project-selector" role="group" aria-label="Selecionar projeto">
+      {businessProjects.map((item, index) => <button key={item.name} type="button" className={`project-choice${selected === index ? ' is-selected' : ''}`} aria-pressed={selected === index} onClick={() => setSelected(index)}>
+        <span><strong>{item.name}</strong><small>{item.type}</small></span>
+      </button>)}
+    </div>
+    <article className="project-feature" key={project.name} aria-live="polite">
+      <span className="project-feature-kind"><span>{project.type}</span><span>{project.status}</span></span>
+      <div className="project-feature-copy"><h3>{project.name}</h3><p>{project.description}</p><ul className="project-feature-details">{project.details.map(detail => <li key={detail}>{detail}</li>)}</ul></div>
+      <a className="project-visit" href={project.url} target="_blank" rel="noreferrer">Ver projeto</a>
+    </article>
+  </div>;
 }
 
-export function ProjectsSection(props) {
-  return <Section {...props} id="projetos" className="proj"><h2>Projetos</h2><div className="grade">{projects.map((project) => <ProjectCard key={project.name} project={project} />)}</div></Section>;
+export function ProjectsSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id="projetos" className={`proj projects-refined ${business ? 'projects-business' : 'projects-career'}`}>
+    <div className="projects-heading"><h2>Projetos</h2></div>
+    {business ? <BusinessShowcase /> : <div className="project-directory">{careerProjects.map(project => <article className="project-row" key={project.name}>
+      <div className="project-identity"><h3>{project.name}</h3><span>{project.type}</span></div>
+      <div className="project-summary"><p>{project.description}</p><div className="project-stack">{project.tags.join(' · ')}</div></div>
+      <a className="project-code" href={project.url} target="_blank" rel="noreferrer" aria-label={`${project.kind === 'site' ? 'Ver projeto de ' : 'Ver código de '}${project.name}`}>
+        {project.kind === 'site' ? 'Ver projeto' : <><ContactIcon type="github" />Ver código</>}
+      </a>
+    </article>)}</div>}
+  </Section>;
 }
 
-function ContactIcon({ type }) {
-  const common = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' };
-  if (type === 'whatsapp') return <svg {...common}><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 1 0 20.5 3.5ZM12 21a9 9 0 0 1-4.6-1.3l-.4-.2-3.4.9.9-3.3-.2-.4A9 9 0 1 1 12 21Zm5-6.7c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.2l-.9 1.1c-.2.2-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8.2 8.2 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.6-.5-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.3 3.9.6.3 1.1.4 1.5.5.6.2 1.2.1 1.6.1.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.1.2-1.3-.1-.1-.3-.2-.6-.3Z" /></svg>;
-  if (type === 'email') return <svg {...common}><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.4l9 5.8 9-5.8V7H3Zm18 10V9.8l-8.5 5.5a1 1 0 0 1-1.1 0L3 9.8V17h18Z" /></svg>;
-  if (type === 'github') return <svg {...common}><path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.4-5.5-6a4.7 4.7 0 0 1 1.2-3.2c-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.5 4 18.5 4.3 18.5 4.3c.6 1.7.2 2.9.1 3.2a4.7 4.7 0 0 1 1.2 3.2c0 4.6-2.8 5.7-5.5 6 .4.3.8 1 .8 2.2V22c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 .8Z" /></svg>;
-  return <svg {...common}><path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2ZM8 19H5V9h3v10ZM6.5 7.7A1.7 1.7 0 1 1 6.5 4.3a1.7 1.7 0 0 1 0 3.4ZM19 19h-3v-4.9c0-1.2 0-2.7-1.7-2.7s-2 1.3-2 2.6V19H9.5V9h2.9v1.4h.1a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.6 2 3.6 4.6V19Z" /></svg>;
+function ProjectInquiry() {
+  const [service, setService] = useState('');
+  const [detail, setDetail] = useState('');
+  const id = useId();
+  const options = [...services.map(item => item.inquiry), 'Outro projeto'];
+  const message = ['Olá, Andrey! Gostaria de conversar sobre um projeto.', service && `Tipo: ${service}`, detail.trim() && `Detalhes: ${detail.trim()}`].filter(Boolean).join('\n');
+  return <div className="contact-brief">
+    <div className="brief-choice-field">
+      <div className="brief-label" id={`${id}-kind`}>Qual solução você procura?</div>
+      <div className="brief-options" role="group" aria-labelledby={`${id}-kind`}>{options.map(option => <button key={option} type="button" className={`brief-option${service === option ? ' selected' : ''}`} aria-pressed={service === option} onClick={() => setService(service === option ? '' : option)}>{option}</button>)}</div>
+    </div>
+    <div className="brief-message-field">
+      <label className="brief-label" htmlFor={`${id}-detail`}>Conte um pouco sobre sua ideia <span>(opcional)</span></label>
+      <textarea id={`${id}-detail`} rows={2} value={detail} onChange={event => setDetail(event.target.value)} maxLength={600} placeholder="O que você gostaria de desenvolver?" />
+    </div>
+    <div className="brief-actions">
+      <a className="contact-primary" href={`${contact.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Conversar pelo WhatsApp</a>
+      <a className="contact-secondary" href={`${contact.email}?subject=${encodeURIComponent('Consulta de projeto')}&body=${encodeURIComponent(message)}`}><ContactIcon type="email" />Enviar por e-mail</a>
+    </div>
+    <p className="brief-note">A mensagem será preparada para você revisar e enviar no canal escolhido.</p>
+  </div>;
 }
 
-const contactLinks = [
-  { label: 'WhatsApp', icon: 'whatsapp', href: 'https://wa.me/5548984430593' },
-  { label: 'E-mail', icon: 'email', href: 'mailto:andreypereira3462@gmail.com' },
-  { label: 'GitHub', icon: 'github', href: 'https://github.com/andreyPRdev' },
-  { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/andrey-pereira-rodrigues/' },
-];
+export function ContactSection({ mode, onNavigate, ...props }) {
+  const business = mode === 'negocios';
+  return <Section {...props} id="contato" className={`cont contact-finale ${business ? 'contact-business' : 'contact-career'}`}>
+    <div className="finale-heading">
+      <h2>{business ? 'Tem um projeto?' : 'Vamos conversar'}</h2>
+      <p>{business ? 'Conte o que você tem em mente e vamos definir o melhor caminho para desenvolver sua ideia.' : 'Busco minha primeira oportunidade formal em tecnologia. Se meu perfil fizer sentido para sua equipe, entre em contato.'}</p>
+    </div>
+    {business ? <ProjectInquiry /> : <div className="career-finale">
+      <div className="career-main-actions">
+        <a className="contact-primary" href={contact.email}><ContactIcon type="email" />Entrar em contato</a>
+        <button className="contact-secondary" type="button" onClick={() => window.print()}>Salvar currículo em PDF</button>
+      </div>
+      <div className="career-network">{[['linkedin', 'LinkedIn'], ['github', 'GitHub'], ['whatsapp', 'WhatsApp']].map(([type, label]) => <a href={contact[type]} key={type} target="_blank" rel="noreferrer"><ContactIcon type={type} />{label}</a>)}</div>
+    </div>}
+    <footer className="finale-footer"><small>© 2026 Andrey Pereira Rodrigues</small><SectionLink index={0} id="inicio" onNavigate={onNavigate} className="finale-home">Voltar ao início</SectionLink></footer>
+  </Section>;
+}
 
-export function ContactSection(props) {
-  return <Section {...props} id="contato" className="cont"><h2>Vamos<br />conversar</h2><div className="links">{contactLinks.map((link) => <a key={link.label} href={link.href} target={link.href.startsWith('mailto:') ? undefined : '_blank'} rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}><ContactIcon type={link.icon} />{link.label}</a>)}</div><small>&copy; 2026 Andrey Pereira Rodrigues</small></Section>;
+export function CareerResume() {
+  return <article className="resume-print">
+    <header>
+      <h1>Andrey Pereira Rodrigues</h1><p>Desenvolvedor de software em formação · Palhoça, SC</p>
+      <p><a href={contact.email}>{contact.email.replace('mailto:', '')}</a> · <a href={contact.github}>github.com/andreyPRdev</a></p>
+      <p><a href={contact.linkedin}>linkedin.com/in/andrey-pereira-rodrigues</a></p>
+    </header>
+    <section><h2>Objetivo profissional</h2><p>Primeira oportunidade formal em tecnologia. Interesses: {interests.join(', ')}.</p></section>
+    <section><h2>Formação</h2><p><strong>Curso técnico em Desenvolvimento de Sistemas</strong><br />SENAI Palhoça — cursando</p></section>
+    <section><h2>Tecnologias</h2>{skillGroups.map(group => <p key={group.title}><strong>{group.title}:</strong> {group.items.map(([title]) => title).join(', ')}.</p>)}</section>
+    <section><h2>Projetos</h2>{careerProjects.map(project => <div className="resume-project" key={project.name}><p><strong>{project.name} — </strong>{project.description}</p><p>{project.tags.join(' · ')} | <a href={project.url}>{project.kind === 'site' ? 'Ver projeto' : 'Repositório'}</a></p></div>)}</section>
+  </article>;
 }
