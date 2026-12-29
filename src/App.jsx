@@ -126,7 +126,7 @@ export default function App() {
         const marker = Math.min(viewport * 0.38, 240);
         let current = 0;
         sections.forEach((section, index) => {
-          if (section.getBoundingClientRect().top <= marker) current = index;
+          if (section.parentElement.getBoundingClientRect().top <= marker) current = index;
         });
         if (window.scrollY + viewport >= document.documentElement.scrollHeight - 3) current = sections.length - 1;
         activeRef.current = current;
@@ -137,6 +137,11 @@ export default function App() {
       window.history.scrollRestoration = 'manual';
       window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('resize', schedule);
+      window.visualViewport?.addEventListener('resize', schedule);
+      main.addEventListener('focusin', schedule);
+      main.addEventListener('focusout', schedule);
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+      sections.forEach(section => observer?.observe(section.parentElement));
       Promise.resolve(document.fonts?.ready).then(() => {
         if (!disposed) { navigate(requestedSection.current, true); schedule(); }
       });
@@ -146,6 +151,10 @@ export default function App() {
         if (frame !== null) cancelAnimationFrame(frame);
         window.removeEventListener('scroll', schedule);
         window.removeEventListener('resize', schedule);
+        window.visualViewport?.removeEventListener('resize', schedule);
+        main.removeEventListener('focusin', schedule);
+        main.removeEventListener('focusout', schedule);
+        observer?.disconnect();
         reveal.dispose();
         motionRef.current = null;
       };

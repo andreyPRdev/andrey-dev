@@ -3091,6 +3091,7 @@ body {
     top: auto;
     height: auto;
     min-height: 100svh;
+    min-height: 100lvh;
     max-height: none;
     overflow: visible;
     box-shadow: none;
@@ -3151,6 +3152,7 @@ body {
 @media screen and (pointer: coarse) and (min-width:900px) {
   main.mobile-flow .section-slot > .s {
     min-height: 100svh;
+    min-height: 100lvh;
   }
 }
 
