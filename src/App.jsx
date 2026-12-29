@@ -50,9 +50,7 @@ export default function App() {
 
     window.scrollTo({
       top: cloneHeight + previousSectionsHeight,
-      behavior: instant || (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('.motion-opt-in[aria-pressed=true]'))
-        ? 'auto'
-        : 'smooth',
+      behavior: instant ? 'auto' : 'smooth',
     });
   }, []);
 

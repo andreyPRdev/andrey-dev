@@ -2,13 +2,8 @@
 export function createPortfolioReveals(main){
 const slots=Array.from(main.querySelectorAll(".section-slot"));
 const sections=slots.map(slot=>slot.firstElementChild);
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 const directions=[[1,.28],[-1,.32],[0,1],[1,0],[-.48,-1]];
-let incomingActive=null,outgoingActive=null,override=false;
-const toggle=document.createElement("button");
-toggle.type="button";toggle.className="motion-opt-in";toggle.hidden=!reduced.matches;
-toggle.setAttribute("aria-pressed","false");toggle.textContent="Ativar transições";
-document.body.appendChild(toggle);
+let incomingActive=null,outgoingActive=null;
 function clearIncoming(){
  if(!incomingActive)return;
  incomingActive.style.removeProperty("--pin-height");
@@ -48,7 +43,6 @@ function pin(section,kind,height,top){
  section.classList.add(kind);
 }
 function paint(){
- if(reduced.matches&&!override){clear();return;}
  const vh=window.innerHeight,y=window.scrollY;
  if(vh<200){clear();return;}
  let top=0,index=-1,offset=0,height=0,incomingHeight=0,previous=null,incoming=null;
@@ -73,11 +67,6 @@ function paint(){
  incoming.style.setProperty("--reveal-clip",polygon(nx,ny,progress,vh));
 }
 function resize(){clear();requestAnimationFrame(paint)}
-function syncPreference(){
- toggle.hidden=!reduced.matches;override=false;toggle.setAttribute("aria-pressed","false");toggle.textContent="Ativar transições";paint();
-}
-toggle.addEventListener("click",()=>{override=!override;toggle.setAttribute("aria-pressed",String(override));toggle.textContent=override?"Desativar transições":"Ativar transições";paint()});
-reduced.addEventListener?.("change",syncPreference);
 window.addEventListener("resize",resize);
-return {paint,clear,dispose(){clear();reduced.removeEventListener?.("change",syncPreference);window.removeEventListener("resize",resize);toggle.remove()}};
+return {paint,clear,dispose(){clear();window.removeEventListener("resize",resize)}};
 }

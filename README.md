@@ -15,7 +15,7 @@ npm run preview
 - `/negocios`: serviços, trabalhos e contato.
 - `src/components/Sections.jsx`: conteúdo dos dois modos e currículo para impressão.
 - `src/components/Icons.jsx`: ícones de tecnologias.
-- `src/scrollTransitions.js`: transições de navegação, com suporte à preferência por movimento reduzido.
+- `src/scrollTransitions.js`: transições direcionais de navegação, sempre ativas, sem controle adicional na interface.
 - `src/styles.css`: estilos compartilhados, responsividade e impressão.
 
 Os projetos comerciais podem ser revisados posteriormente. As fontes locais e os ícones mantêm as respectivas licenças no repositório.
