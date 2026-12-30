@@ -3172,3 +3172,71 @@ body {
     visibility: hidden;
   }
 }
+
+/* Native sticky tails: reserve overlap without changing total document length.
+   The large viewport unit is stable as mobile browser toolbars move. */
+@media screen and (max-width: 899px), screen and (pointer: coarse) {
+  main.mobile-flow.mobile-native-scenes .section-slot[data-mobile-scene] {
+    view-timeline-name: --mobile-scene;
+    view-timeline-axis: block;
+    view-timeline-inset: 0;
+  }
+  main.mobile-flow.mobile-native-scenes .section-slot[data-mobile-scene]:not([data-mobile-scene="4"]) {
+    margin-bottom: -100vh;
+    margin-bottom: -100lvh;
+  }
+  main.mobile-flow.mobile-native-scenes .section-slot[data-mobile-scene]:not([data-mobile-scene="4"])::after {
+    content: "";
+    display: block;
+    height: 100vh;
+    height: 100lvh;
+  }
+  main.mobile-flow.mobile-native-scenes .section-slot[data-mobile-scene]:not([data-mobile-scene="4"]) > .s {
+    position: sticky;
+    top: min(0px, calc(100vh - var(--mobile-scene-height, 100vh)));
+    top: min(0px, calc(100lvh - var(--mobile-scene-height, 100lvh)));
+    z-index: 1;
+  }
+  main.mobile-flow.mobile-native-scenes .section-slot[data-mobile-scene="4"] > .s {
+    position: relative;
+    z-index: 1;
+  }
+
+  @supports (animation-timeline: --mobile-scene) and (animation-range: entry 0% entry 100%) {
+    main.mobile-flow.mobile-native-timeline .section-slot[data-mobile-scene]:not([data-mobile-scene="0"]) > .s {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: none;
+      animation-timeline: --mobile-scene;
+      animation-range: entry 0% entry 100%;
+    }
+    main.mobile-flow.mobile-native-timeline [data-mobile-scene="1"] > .s { animation-name: mobile-diagonal-in; }
+    main.mobile-flow.mobile-native-timeline [data-mobile-scene="2"] > .s { animation-name: mobile-right-in; }
+    main.mobile-flow.mobile-native-timeline [data-mobile-scene="3"] > .s { animation-name: mobile-left-in; }
+    main.mobile-flow.mobile-native-timeline [data-mobile-scene="4"] > .s { animation-name: mobile-diagonal-back; }
+  }
+  /* Keep every control available while the soft keyboard is open. */
+  main.mobile-flow.mobile-native-scenes:has(textarea:focus) .section-slot[data-mobile-scene] > .s {
+    clip-path: none !important;
+    animation-name: none !important;
+  }
+}
+@keyframes mobile-diagonal-in {
+  0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  25% { clip-path: polygon(0 0, 31% 0, 6% 100%, 0 100%); }
+  80% { clip-path: polygon(0 0, 100% 0, 75% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes mobile-right-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+@keyframes mobile-left-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes mobile-diagonal-back {
+  0% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  70% { clip-path: polygon(30% 0, 100% 0, 100% 100%, 12% 100%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
