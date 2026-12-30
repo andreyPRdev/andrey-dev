@@ -29,7 +29,6 @@ function readMode() {
 
 export default function App() {
   const mainRef = useRef(null);
-  const motionRef = useRef(null);
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState(readMode);
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_LAYOUT).matches);
@@ -48,7 +47,7 @@ export default function App() {
 
     if (mobile) {
       const target = realSections[index].parentElement;
-      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: instant ? 'auto' : 'smooth' });
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
 
@@ -59,14 +58,13 @@ export default function App() {
 
     window.scrollTo({
       top: cloneHeight + previousSectionsHeight,
-      behavior: instant ? 'auto' : 'smooth',
+      behavior: instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   }, [mobile]);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_LAYOUT);
     const handleChange = () => {
-      motionRef.current?.clear();
       pendingSection.current = activeRef.current;
       requestedSection.current = activeRef.current;
       setMobile(media.matches);
@@ -77,7 +75,6 @@ export default function App() {
 
   const changeMode = useCallback((nextMode) => {
     if (nextMode === mode) return;
-    motionRef.current?.clear();
     pendingSection.current = active;
     window.history.pushState({}, '', modeHref(nextMode));
     setMode(nextMode);
@@ -85,7 +82,6 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      motionRef.current?.clear();
       pendingSection.current = active;
       setMode(readMode());
     };
@@ -104,7 +100,7 @@ export default function App() {
       : 'Andrey Pereira Rodrigues | Desenvolvedor Full Stack';
   }, [mode, navigate]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const main = mainRef.current;
     if (!main) return undefined;
 
@@ -117,7 +113,6 @@ export default function App() {
     // address bar collapses or the on-screen keyboard opens.
     if (mobile) {
       const reveal = createMobileReveals(main);
-      motionRef.current = reveal;
       let frame = null;
       let disposed = false;
       const update = () => {
@@ -131,7 +126,6 @@ export default function App() {
         if (window.scrollY + viewport >= document.documentElement.scrollHeight - 3) current = sections.length - 1;
         activeRef.current = current;
         setActive(current);
-        reveal.paint(current);
       };
       const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
       window.history.scrollRestoration = 'manual';
@@ -156,22 +150,10 @@ export default function App() {
         main.removeEventListener('focusout', schedule);
         observer?.disconnect();
         reveal.dispose();
-        motionRef.current = null;
       };
     }
 
-    // Taller sections must scroll normally so their last rows remain reachable.
-    const fitSections = () => {
-      for (const section of main.querySelectorAll('.s')) {
-        section.classList.toggle('section-tall', section.offsetHeight > window.innerHeight + 1);
-      }
-    };
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitSections);
-    for (const section of main.querySelectorAll('.s')) observer?.observe(section);
-    fitSections();
-
     const reveal = createPortfolioReveals(main);
-    motionRef.current = reveal;
 
     const totalSectionsHeight = () =>
       sections.reduce((sum, section) => sum + section.offsetHeight, 0);
@@ -186,16 +168,13 @@ export default function App() {
 
       if (window.scrollY >= start + length) {
         window.scrollTo(0, window.scrollY - length);
-        reveal.paint();
         return;
       }
       if (window.scrollY < start - 1) {
         window.scrollTo(0, window.scrollY + length);
-        reveal.paint();
         return;
       }
 
-      reveal.paint();
       const viewportMiddle = window.scrollY - start + window.innerHeight / 2;
       let sectionOffset = 0;
       let current = 0;
@@ -214,7 +193,6 @@ export default function App() {
 
     window.history.scrollRestoration = 'manual';
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', fitSections);
     window.addEventListener('resize', handleScroll);
     window.addEventListener('load', handleScroll);
     // Font swaps can change the height of the cloned contact section. Anchor
@@ -230,9 +208,6 @@ export default function App() {
     return () => {
       disposed = true;
       reveal.dispose();
-      motionRef.current = null;
-      observer?.disconnect();
-      window.removeEventListener('resize', fitSections);
       if (frame !== null) window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
